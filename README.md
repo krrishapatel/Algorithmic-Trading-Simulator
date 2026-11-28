@@ -1,198 +1,66 @@
-#  AI Trading Simulator
+# Algorithmic Trading Simulator
 
-> **Professional-Grade Multi-Asset Trading Platform with Real-Time AI Strategies**
+A multi-asset trading simulator in plain Python. Prices are simulated (random walks with volatility that varies by asset type and market sentiment), and a set of rule-based strategies trades against them under simple risk limits. There is a terminal demo and a small web dashboard.
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Status](https://img.shields.io/badge/Status-Production%20Ready-brightgreen.svg)](https://github.com/yourusername/ai-trading-simulator)
 
-##  What Makes This Truly Impressive
+## Run it
 
-This is **NOT just a demo** - it's a **professional trading platform** that rivals commercial systems! Built with institutional-grade algorithms, real-time risk management, and a stunning web interface.
+Python 3.11+. Everything uses the standard library, so there is nothing to install.
 
-### Multi-Asset Universe (10+ Assets)
-- **Stocks**: AAPL, MSFT, GOOGL, TSLA, NVDA (Real Tech Giants)
-- **Cryptocurrencies**: BTC, ETH (Digital Assets)
-- **Forex**: EUR/USD (Currency Pairs)
-- **Commodities**: GOLD (Precious Metals)
-- **ETF**: SPY (Market Index)
-
-### Real-World Trading Strategies
-- **VWAP + Momentum**: Volume-weighted pricing with trend analysis
-- **Mean Reversion**: Bollinger Bands + RSI for oversold/overbought
-- **Signal Combination**: Multiple strategy confirmation
-- **Dynamic Position Sizing**: Based on signal strength
-
-### Professional Risk Management
-- **Position Limits**: 15% maximum per position (configurable)
-- **Daily Loss Limits**: 3% maximum (configurable)
-- **Real-time Risk Monitoring**: Continuous assessment
-- **Automatic Position Sizing**: Risk-adjusted trade execution
-
-##  **Quick Start**
-
-### **Prerequisites**
-- Python 3.11 or higher
-- No external dependencies required!
-
-### **1. Clone the Repository**
 ```bash
-git clone https://github.com/yourusername/ai-trading-simulator.git
-cd ai-trading-simulator
-```
+git clone https://github.com/krrishapatel/Algorithmic-Trading-Simulator.git
+cd Algorithmic-Trading-Simulator
 
-### **2. Run the Simple Demo (Terminal)**
-```bash
+# Terminal demo with a basic VWAP strategy
 python3 simple_demo.py
-```
-Experience basic VWAP strategy with real-time console output.
 
-### **3. Launch the Web Dashboard**
-```bash
+# Web dashboard
 python3 trading_dashboard.py
 ```
-Open http://localhost:8001 in your browser for the full experience!
 
-##  **Features**
+The dashboard runs at http://localhost:8001. Click Start Trading to begin the simulation.
 
-### Professional Web Dashboard
-- **Glassmorphism Design**: Modern, translucent UI with backdrop blur
-- **Real-Time Charts**: Portfolio performance + multi-asset price charts
-- **Interactive Controls**: Start/stop trading with one click
-- **Responsive Layout**: Works on all screen sizes
+## What it simulates
 
-### Real-Time Analytics
-- **Portfolio Overview**: Total value, cash, P&L tracking
-- **Performance Metrics**: Sharpe ratio, max drawdown, win rate
-- **Market Sentiment**: Live bullish/bearish/neutral detection
-- **News Events**: Realistic market events with impact assessment
+Ten assets with hardcoded starting prices: AAPL, MSFT, GOOGL, TSLA, NVDA (stocks), BTC and ETH (crypto), EUR/USD (forex), GOLD (commodity) and SPY (ETF).
 
-### High-Performance Architecture
-- **Multi-Threading**: Non-blocking real-time updates
-- **Efficient Memory**: Rolling data windows (200 data points)
-- **Scalable Design**: Easy to add more assets and strategies
-- **Zero Dependencies**: Works with basic Python installation
+Strategies:
 
-##  Perfect For
+- VWAP + momentum: trades on the price's deviation from a 20-period VWAP, combined with trend.
+- Mean reversion: Bollinger Bands (2 standard deviations) plus a 14-period RSI.
+- Signal combination: VWAP deviation, RSI and volume signals are combined into a signal strength, which also sets position size.
 
-- **Trading Education**: Learn real-world strategies
-- **Portfolio Management**: Multi-asset allocation
-- **Risk Management**: Professional risk controls
-- **Algorithm Development**: Strategy backtesting
-- **Financial Analysis**: Real-time market simulation
-- **Professional Presentations**: Impressive demos
+Risk limits (configurable):
 
-##  Architecture
+- 15% maximum of portfolio value in one position.
+- Trading stops for the day after a 3% loss.
+
+The dashboard tracks total value, cash, daily and total P&L, Sharpe ratio, max drawdown, win rate, and a bullish/bearish/neutral sentiment that feeds back into price volatility. It also generates simulated news events. Price history is kept in rolling windows of 200 points, and the simulation runs on a background thread so the page can poll for updates.
+
+## Files
 
 ```
-ai-trading-simulator/
-├──  Core Simulator
-│   ├── trading_simulator.py      # Main trading engine
-│   ├── simple_demo.py            # Terminal demo
-│   └── trading_dashboard.py      # Web dashboard
-├──  Strategies
-│   ├── VWAP + Momentum          # Volume-weighted analysis
-│   ├── Mean Reversion           # Bollinger Bands + RSI
-│   └── Signal Combination       # Multi-strategy validation
-├──  Risk Management
-│   ├── Position Limits          # 15% max per position
-│   ├── Daily Loss Limits        # 3% maximum
-│   └── Real-time Monitoring     # Continuous assessment
-└──  Web Interface
-    ├── Real-time Charts         # Portfolio + price charts
-    ├── Interactive Controls     # Start/stop trading
-    └── Professional UI          # Modern glassmorphism design
+trading_simulator.py    # Strategy classes, RiskManager, AdvancedTradingSimulator
+trading_dashboard.py    # Simulator + HTTP server and dashboard page (Chart.js)
+simple_demo.py          # Terminal demo
+demo.py                 # Runs the dashboard's simulator in the terminal, falls back to a basic demo
 ```
 
-##  Technical Details
+## Changing the risk settings
 
-### Python Features
-- **Dataclasses**: Clean data structures
-- **Type Hints**: Full type safety
-- **Enums**: Asset and strategy classification
-- **Statistics Module**: Built-in calculations
+In `trading_dashboard.py`:
 
-### Real-World Algorithms
-- **VWAP Calculation**: Volume-weighted pricing (20-period)
-- **RSI Algorithm**: 14-period momentum with smoothing
-- **Bollinger Bands**: Statistical volatility (2σ)
-- **Linear Regression**: Trend analysis
-
-### Risk Calculations
-- **Correlation Analysis**: Portfolio diversification
-- **Drawdown Calculation**: Peak-to-trough analysis
-- **Sharpe Ratio**: Risk-adjusted performance
-- **Position Sizing**: Kelly criterion inspired
-
-##  Screenshots
-
-### **Dashboard Overview**
-![Dashboard](images/dashboard-screenshot.png)
-
-### Real-Time Charts
-![Charts](images/chart1.png)
-![Charts](images/chart2.png)
-
-##  Getting Started Examples
-
-### Basic Usage
 ```python
-# Start the simulator
-python3 trading_dashboard.py
-
-# Access the dashboard
-# Open http://localhost:8001 in your browser
-
-# Click " Start Trading" to begin
-# Watch real-time multi-asset trading!
-```
-
-### Customization
-```python
-# Modify risk parameters in trading_dashboard.py
 self.portfolio = {
     'max_position_size': 0.15,    # 15% max per position
     'daily_loss_limit': 0.03,     # 3% daily loss limit
-    'risk_level': 'moderate'      # conservative, moderate, aggressive
 }
 ```
 
-##  Contributing
+## Screenshots
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
+![Dashboard](images/dashboard-screenshot.png)
 
-### Development Setup
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/ai-trading-simulator.git
-
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install development dependencies
-pip install -r requirements.txt
-
-# Run tests
-python3 -m pytest tests/
-```
-
-##  Acknowledgments
-
-- **Chart.js** for beautiful real-time charts
-- **Python Community** for amazing libraries
-- **Financial Industry** for trading strategy inspiration
-
-##  Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=yourusername/ai-trading-simulator&type=Date)](https://star-history.com/#yourusername/ai-trading-simulator&Date)
-
----
-
-The AI Trading Simulator demonstrates:
-- **Institutional-grade** trading algorithms
-- **Professional** risk management systems
-- **Real-time** multi-asset monitoring
-- **Beautiful** modern web interfaces
-- **Scalable** architecture for production use
-
-**Start trading now: `python3 trading_dashboard.py`**
+![Charts](images/chart1.png)
+![Charts](images/chart2.png)

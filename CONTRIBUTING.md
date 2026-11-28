@@ -1,8 +1,8 @@
-# 🤝 Contributing to AI Trading Simulator
+# Contributing to AI Trading Simulator
 
 Thank you for your interest in contributing to the AI Trading Simulator! This document provides guidelines and information for contributors.
 
-## 🚀 **Getting Started**
+## **Getting Started**
 
 ### **Prerequisites**
 - Python 3.11 or higher
@@ -26,41 +26,41 @@ pip install -r requirements.txt
 python3 simple_demo.py
 ```
 
-## 📋 **Contribution Areas**
+## **Contribution Areas**
 
 We welcome contributions in the following areas:
 
-### **🧠 Trading Strategies**
+### **Trading Strategies**
 - New technical indicators
 - Enhanced signal generation
 - Machine learning integration
 - Risk management improvements
 
-### **🎨 User Interface**
+### **User Interface**
 - Dashboard enhancements
 - Chart improvements
 - Mobile responsiveness
 - Accessibility features
 
-### **⚡ Performance**
+### **Performance**
 - Algorithm optimization
 - Memory management
 - Real-time processing
 - Scalability improvements
 
-### **📊 Analytics**
+### **Analytics**
 - New performance metrics
 - Risk calculations
 - Backtesting features
 - Reporting tools
 
-### **🐛 Bug Fixes**
+### **Bug Fixes**
 - Bug reports and fixes
 - Performance issues
 - Compatibility problems
 - Documentation updates
 
-## 🔧 **Development Workflow**
+## **Development Workflow**
 
 ### **1. Create an Issue**
 Before starting work, please create an issue describing:
@@ -106,7 +106,7 @@ git push origin feature/your-feature-name
 - Reference related issues
 - Request review from maintainers
 
-## 📝 **Code Style Guidelines**
+## **Code Style Guidelines**
 
 ### **Python Code**
 - Follow PEP 8 style guide
@@ -150,21 +150,21 @@ def calculate_vwap(prices: List[float], volumes: List[int]) -> float:
 ### **Directory Structure**
 ```
 ai-trading-simulator/
-├── 📁 Core Files
+├── Core Files
 │   ├── trading_simulator.py
 │   ├── simple_demo.py
 │   └── trading_dashboard.py
-├── 📁 Documentation
+├── Documentation
 │   ├── README.md
 │   ├── CONTRIBUTING.md
 │   └── ADVANCED_FEATURES.md
-├── 📁 Examples
+├── Examples
 │   └── demo_scripts/
-└── 📁 Tests
+└── Tests
     └── test_*.py
 ```
 
-## 🧪 **Testing**
+## **Testing**
 
 ### **Running Tests**
 ```bash
@@ -202,7 +202,7 @@ def test_calculate_vwap_with_empty_data():
     assert result == 0.0
 ```
 
-## 📚 **Documentation**
+## **Documentation**
 
 ### **Code Documentation**
 - Add docstrings to all functions and classes
@@ -222,7 +222,7 @@ def test_calculate_vwap_with_empty_data():
 - Explain parameters and return values
 - Add error handling information
 
-## 🚨 **Important Notes**
+## **Important Notes**
 
 ### **Trading Disclaimer**
 - This is a **simulation platform only**
@@ -242,7 +242,7 @@ def test_calculate_vwap_with_empty_data():
 - Optimize critical paths
 - Consider scalability implications
 
-## 🤝 **Community Guidelines**
+## **Community Guidelines**
 
 ### **Be Respectful**
 - Treat all contributors with respect
@@ -262,7 +262,7 @@ def test_calculate_vwap_with_empty_data():
 - Maintain contributor list
 - Celebrate project milestones
 
-## 📞 **Getting Help**
+## **Getting Help**
 
 ### **Resources**
 - [GitHub Issues](https://github.com/yourusername/ai-trading-simulator/issues)
@@ -274,7 +274,7 @@ def test_calculate_vwap_with_empty_data():
 - **Discord**: [Join our community](https://discord.gg/your-invite)
 - **Twitter**: [@yourusername](https://twitter.com/yourusername)
 
-## 🎉 **Recognition**
+## **Recognition**
 
 Contributors will be recognized in:
 - Project README
@@ -282,12 +282,12 @@ Contributors will be recognized in:
 - Contributor hall of fame
 - Special acknowledgments
 
-## 📄 **License**
+## **License**
 
 By contributing, you agree that your contributions will be licensed under the MIT License.
 
 ---
 
-**Thank you for contributing to the AI Trading Simulator! 🚀**
+**Thank you for contributing to the AI Trading Simulator! **
 
 Your contributions help make this project better for everyone in the trading and financial technology community.
