@@ -23,7 +23,7 @@ The dashboard runs at http://localhost:8001. Click Start Trading to begin the si
 
 ## What it simulates
 
-Ten assets with hardcoded starting prices: AAPL, MSFT, GOOGL, TSLA, NVDA (stocks), BTC and ETH (crypto), EUR/USD (forex), GOLD (commodity) and SPY (ETF).
+Ten assets with set starting prices: AAPL, MSFT, GOOGL, TSLA, NVDA (stocks), BTC and ETH (crypto), EUR/USD (forex), GOLD (commodity) and SPY (ETF).
 
 Strategies:
 

@@ -438,277 +438,106 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>AI Trading Simulator Dashboard</title>
+            <title>Trading Simulator</title>
             <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
             <style>
-                * { margin: 0; padding: 0; box-sizing: border-box; }
-                
-                body { 
-                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-                    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-                    color: #333;
-                    min-height: 100vh;
+                * { box-sizing: border-box; margin: 0; padding: 0; }
+                body {
+                    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+                    background: #0b0e13; color: #e6e8eb; font-size: 14px;
+                    -webkit-font-smoothing: antialiased;
                 }
-                
-                .container { 
-                    max-width: 1400px; 
-                    margin: 0 auto; 
-                    padding: 20px;
+                .container { max-width: 1240px; margin: 0 auto; padding: 28px 28px 40px; }
+                .header {
+                    display: flex; align-items: center; justify-content: space-between;
+                    padding-bottom: 22px; margin-bottom: 22px; border-bottom: 1px solid #1c222b;
                 }
-                
-                .header { 
-                    background: rgba(255,255,255,0.95);
-                    backdrop-filter: blur(10px);
-                    padding: 30px;
-                    border-radius: 20px;
-                    margin-bottom: 30px;
-                    text-align: center;
-                    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
-                }
-                
-                .header h1 {
-                    font-size: 2.5em;
-                    color: #1e3c72;
-                    margin-bottom: 10px;
-                }
-                
-                .header p {
-                    font-size: 1.2em;
-                    color: #666;
-                }
-                
-                .controls {
-                    display: flex;
-                    gap: 20px;
-                    justify-content: center;
-                    margin: 20px 0;
-                }
-                
+                .header h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+                .header p { color: #7d8590; font-size: 13px; margin-top: 4px; }
+                .controls { display: flex; gap: 8px; }
                 .btn {
-                    background: linear-gradient(45deg, #4CAF50, #45a049);
-                    color: white;
-                    border: none;
-                    padding: 15px 30px;
-                    border-radius: 50px;
-                    cursor: pointer;
-                    font-size: 1.1em;
-                    font-weight: bold;
-                    transition: all 0.3s ease;
-                    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+                    font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+                    padding: 8px 14px; border-radius: 8px; border: 1px solid #2a313c;
+                    background: #e6e8eb; color: #0b0e13;
                 }
-                
-                .btn:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
-                }
-                
-                .btn.danger {
-                    background: linear-gradient(45deg, #f44336, #da190b);
-                    box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
-                }
-                
-                .btn.danger:hover {
-                    box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4);
-                }
-                
-                .grid {
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-                    gap: 25px;
-                    margin-bottom: 30px;
-                }
-                
+                .btn:hover { background: #fff; }
+                .btn.danger { background: transparent; color: #e6e8eb; }
+                .btn.danger:hover { background: #151a21; }
+                .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+                .grid.two { grid-template-columns: 1.4fr 1fr; }
                 .card {
-                    background: rgba(255,255,255,0.95);
-                    backdrop-filter: blur(10px);
-                    padding: 25px;
-                    border-radius: 20px;
-                    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
-                    transition: transform 0.3s ease;
+                    background: #11151b; border: 1px solid #1c222b; border-radius: 12px;
+                    padding: 18px; margin-bottom: 14px;
                 }
-                
-                .card:hover {
-                    transform: translateY(-5px);
-                }
-                
+                .grid .card { margin-bottom: 0; }
                 .card h3 {
-                    color: #1e3c72;
-                    margin-bottom: 20px;
-                    font-size: 1.3em;
-                    border-bottom: 2px solid #e0e0e0;
-                    padding-bottom: 10px;
+                    font-size: 12px; font-weight: 500; color: #7d8590; text-transform: uppercase;
+                    letter-spacing: 0.06em; margin-bottom: 14px;
                 }
-                
                 .status {
-                    padding: 15px;
-                    border-radius: 15px;
-                    margin: 15px 0;
-                    text-align: center;
-                    font-weight: bold;
-                    font-size: 1.1em;
+                    display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+                    padding: 3px 8px; border-radius: 999px; margin-bottom: 12px;
                 }
-                
-                .status.running {
-                    background: linear-gradient(45deg, #4CAF50, #45a049);
-                    color: white;
-                }
-                
-                .status.stopped {
-                    background: linear-gradient(45deg, #f44336, #da190b);
-                    color: white;
-                }
-                
-                .metric {
-                    text-align: center;
-                    margin: 20px 0;
-                    padding: 15px;
-                    background: #f8f9fa;
-                    border-radius: 15px;
-                }
-                
-                .metric-value {
-                    font-size: 2em;
-                    font-weight: bold;
-                    color: #1e3c72;
-                    margin-bottom: 5px;
-                }
-                
-                .metric-label {
-                    color: #666;
-                    font-size: 0.9em;
-                    text-transform: uppercase;
-                    letter-spacing: 1px;
-                }
-                
-                .price-up { color: #4CAF50; }
-                .price-down { color: #f44336; }
-                .price-same { color: #666; }
-                
-                .asset-grid {
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-                    gap: 15px;
-                    margin-top: 20px;
-                }
-                
-                .asset-item {
-                    background: #f8f9fa;
-                    padding: 15px;
-                    border-radius: 10px;
-                    text-align: center;
-                    border-left: 4px solid #1e3c72;
-                    transition: all 0.3s ease;
-                }
-                
-                .asset-item:hover {
-                    transform: scale(1.02);
-                    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-                }
-                
-                .asset-symbol {
-                    font-weight: bold;
-                    font-size: 1.1em;
-                    color: #1e3c72;
-                    margin-bottom: 5px;
-                }
-                
-                .asset-price {
-                    font-size: 1.2em;
-                    font-weight: bold;
-                    margin-bottom: 5px;
-                }
-                
-                .asset-type {
-                    font-size: 0.8em;
-                    color: #666;
-                    text-transform: uppercase;
-                    letter-spacing: 1px;
-                }
-                
-                .chart-container {
-                    height: 300px;
-                    margin-top: 20px;
-                }
-                
-                .trades-list {
-                    max-height: 300px;
-                    overflow-y: auto;
-                    margin-top: 20px;
-                }
-                
+                .status.running { background: rgba(46, 204, 113, 0.12); color: #3ddc84; }
+                .status.stopped { background: #1c222b; color: #7d8590; }
+                .metric { padding: 9px 0; border-top: 1px solid #1a1f27; }
+                .metric:first-of-type { border-top: 0; }
+                .metric-value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+                .metric-label { font-size: 12px; color: #7d8590; margin-top: 2px; }
+                .price-up { color: #3ddc84; }
+                .price-down { color: #ff6b6b; }
+                .price-same { color: #e6e8eb; }
+                .asset-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+                .asset-item { background: #0d1116; border: 1px solid #1a1f27; border-radius: 10px; padding: 12px; }
+                .asset-item:hover { border-color: #2a313c; }
+                .asset-symbol { font-weight: 600; font-size: 13px; }
+                .asset-price { font-size: 17px; font-weight: 600; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+                .asset-type { font-size: 11px; color: #7d8590; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+                .asset-meta { font-size: 11.5px; color: #8b949e; line-height: 1.6; font-variant-numeric: tabular-nums; }
+                .chart-container { position: relative; height: 220px; }
+                .trades-list { max-height: 260px; overflow-y: auto; }
                 .trade-item {
-                    background: #f8f9fa;
-                    padding: 10px;
-                    margin: 5px 0;
-                    border-radius: 8px;
-                    border-left: 4px solid #1e3c72;
-                    font-size: 0.9em;
+                    padding: 9px 0 9px 10px; border-left: 2px solid #2a313c; margin-bottom: 8px;
+                    font-size: 13px; font-variant-numeric: tabular-nums;
                 }
-                
-                .trade-buy { border-left-color: #4CAF50; }
-                .trade-sell { border-left-color: #f44336; }
-                
-                .loading {
-                    text-align: center;
-                    padding: 40px;
-                    color: #666;
-                }
-                
+                .trade-item small { color: #7d8590; font-size: 11.5px; }
+                .trade-buy { border-left-color: #3ddc84; }
+                .trade-sell { border-left-color: #ff6b6b; }
+                .loading { color: #7d8590; font-size: 13px; padding: 8px 0; }
                 .market-sentiment {
-                    display: inline-block;
-                    padding: 8px 16px;
-                    border-radius: 20px;
-                    font-weight: bold;
-                    margin: 10px 0;
+                    display: inline-block; font-size: 12px; font-weight: 500; padding: 3px 9px;
+                    border-radius: 999px; margin-bottom: 14px;
                 }
-                
-                .sentiment-bullish { background: #d4edda; color: #155724; }
-                .sentiment-bearish { background: #f8d7da; color: #721c24; }
-                .sentiment-neutral { background: #d1ecf1; color: #0c5460; }
-                
-                .news-events {
-                    max-height: 200px;
-                    overflow-y: auto;
-                    margin-top: 15px;
-                }
-                
-                .news-item {
-                    background: #f8f9fa;
-                    padding: 8px;
-                    margin: 5px 0;
-                    border-radius: 6px;
-                    font-size: 0.85em;
-                    border-left: 3px solid #1e3c72;
-                }
-                
-                .news-positive { border-left-color: #4CAF50; }
-                .news-negative { border-left-color: #f44336; }
-                .news-neutral { border-left-color: #2196F3; }
-                
-                @media (max-width: 768px) {
-                    .grid {
-                        grid-template-columns: 1fr;
-                    }
-                    .header h1 {
-                        font-size: 2em;
-                    }
+                .sentiment-bullish { background: rgba(61, 220, 132, 0.12); color: #3ddc84; }
+                .sentiment-bearish { background: rgba(255, 107, 107, 0.12); color: #ff6b6b; }
+                .sentiment-neutral { background: #1c222b; color: #8b949e; }
+                .news-events { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+                .news-item { font-size: 13px; padding: 10px 12px; border-radius: 8px; background: #0d1116; border: 1px solid #1a1f27; }
+                .news-item small { color: #7d8590; }
+                .news-positive { border-left: 2px solid #3ddc84; }
+                .news-negative { border-left: 2px solid #ff6b6b; }
+                .news-neutral { border-left: 2px solid #8b949e; }
+                @media (max-width: 900px) {
+                    .grid, .grid.two { grid-template-columns: 1fr 1fr; }
+                    .asset-grid { grid-template-columns: repeat(2, 1fr); }
+                    .news-events { grid-template-columns: 1fr; }
                 }
             </style>
         </head>
         <body>
             <div class="container">
                 <div class="header">
-                    <h1>🚀 AI Trading Simulator Dashboard</h1>
-                    <p>Multi-Asset Portfolio • Real-Time Trading • Professional Analytics</p>
+                    <div><h1>Trading Simulator</h1>
+                    <p>10 simulated assets · VWAP, momentum and mean-reversion strategies · 15% position cap, 3% daily stop</p></div>
                     <div class="controls">
-                        <button class="btn" onclick="startSimulator()">🚀 Start Trading</button>
-                        <button class="btn danger" onclick="stopSimulator()">⏹️ Stop Trading</button>
+                        <button class="btn" onclick="startSimulator()">Start</button>
+                        <button class="btn danger" onclick="stopSimulator()">Stop</button>
                     </div>
                 </div>
                 
                 <div class="grid">
                     <div class="card">
-                        <h3>📊 Portfolio Overview</h3>
+                        <h3>Portfolio</h3>
                         <div id="status" class="status stopped">STOPPED</div>
                         <div class="metric">
                             <div id="totalValue" class="metric-value">$0</div>
@@ -725,7 +554,7 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                     </div>
                     
                     <div class="card">
-                        <h3>📈 Performance Metrics</h3>
+                        <h3>Performance</h3>
                         <div class="metric">
                             <div id="sharpeRatio" class="metric-value">0.000</div>
                             <div class="metric-label">Sharpe Ratio</div>
@@ -741,7 +570,7 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                     </div>
                     
                     <div class="card">
-                        <h3>💰 Trading Activity</h3>
+                        <h3>Activity</h3>
                         <div class="metric">
                             <div id="totalTrades" class="metric-value">0</div>
                             <div class="metric-label">Total Trades</div>
@@ -757,7 +586,7 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                     </div>
                     
                     <div class="card">
-                        <h3>📊 Portfolio Performance Chart</h3>
+                        <h3>Portfolio value</h3>
                         <div class="chart-container">
                             <canvas id="performanceChart"></canvas>
                         </div>
@@ -765,23 +594,23 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                 </div>
                 
                 <div class="card">
-                    <h3>🎯 Multi-Asset Trading</h3>
+                    <h3>Assets</h3>
                     <div id="marketSentiment" class="market-sentiment sentiment-neutral">Market: Neutral</div>
                     <div class="asset-grid" id="assetGrid">
                         <div class="loading">Loading assets...</div>
                     </div>
                 </div>
                 
-                <div class="grid">
+                <div class="grid two">
                     <div class="card">
-                        <h3>📈 Price Charts</h3>
+                        <h3>AAPL vs BTC, % change</h3>
                         <div class="chart-container">
                             <canvas id="priceChart"></canvas>
                         </div>
                     </div>
                     
                     <div class="card">
-                        <h3>🔄 Recent Trades</h3>
+                        <h3>Recent trades</h3>
                         <div id="tradesList" class="trades-list">
                             <div class="loading">No trades yet</div>
                         </div>
@@ -789,7 +618,7 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                 </div>
                 
                 <div class="card">
-                    <h3>📰 Market News & Events</h3>
+                    <h3>Market events</h3>
                     <div id="newsEvents" class="news-events">
                         <div class="loading">Waiting for market events...</div>
                     </div>
@@ -797,6 +626,8 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
             </div>
             
             <script>
+                const usd = (v) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                Chart.defaults.color = '#7d8590'; Chart.defaults.borderColor = '#1a1f27'; Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, Inter, sans-serif';
                 let updateInterval = null;
                 let performanceChart = null;
                 let priceChart = null;
@@ -812,9 +643,9 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                             datasets: [{
                                 label: 'Portfolio Value',
                                 data: [],
-                                borderColor: '#1e3c72',
-                                backgroundColor: 'rgba(30, 60, 114, 0.1)',
-                                tension: 0.4,
+                                borderColor: '#e6e8eb',
+                                backgroundColor: 'rgba(230, 232, 235, 0.06)',
+                                tension: 0.35, pointRadius: 0, borderWidth: 2,
                                 fill: true
                             }]
                         },
@@ -827,10 +658,10 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                             scales: {
                                 y: {
                                     beginAtZero: false,
-                                    grid: { color: 'rgba(0,0,0,0.1)' }
+                                    grid: { color: '#1a1f27' }
                                 },
                                 x: {
-                                    grid: { color: 'rgba(0,0,0,0.1)' }
+                                    grid: { color: '#1a1f27' }
                                 }
                             }
                         }
@@ -845,15 +676,15 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                             datasets: [{
                                 label: 'AAPL',
                                 data: [],
-                                borderColor: '#4CAF50',
-                                backgroundColor: 'rgba(76, 175, 80, 0.1)',
-                                tension: 0.4
+                                borderColor: '#3ddc84',
+                                backgroundColor: 'transparent', pointRadius: 0, borderWidth: 2,
+                                tension: 0.35
                             }, {
                                 label: 'BTC',
                                 data: [],
-                                borderColor: '#FF9800',
-                                backgroundColor: 'rgba(255, 152, 0, 0.1)',
-                                tension: 0.4
+                                borderColor: '#f5b84a',
+                                backgroundColor: 'transparent', pointRadius: 0, borderWidth: 2,
+                                tension: 0.35
                             }]
                         },
                         options: {
@@ -865,10 +696,10 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                             scales: {
                                 y: {
                                     beginAtZero: false,
-                                    grid: { color: 'rgba(0,0,0,0.1)' }
+                                    grid: { color: '#1a1f27' }
                                 },
                                 x: {
-                                    grid: { color: 'rgba(0,0,0,0.1)' }
+                                    grid: { color: '#1a1f27' }
                                 }
                             }
                         }
@@ -888,15 +719,15 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                             updateMarketSentiment(data.market_sentiment);
                             
                             // Update portfolio metrics
-                            document.getElementById('totalValue').textContent = '$' + data.portfolio.total_value.toLocaleString();
-                            document.getElementById('dailyPnl').textContent = '$' + data.portfolio.daily_pnl.toLocaleString();
-                            document.getElementById('totalPnl').textContent = '$' + data.portfolio.total_pnl.toLocaleString();
+                            document.getElementById('totalValue').textContent = usd(data.portfolio.total_value);
+                            document.getElementById('dailyPnl').textContent = usd(data.portfolio.daily_pnl); document.getElementById('dailyPnl').className = 'metric-value ' + (data.portfolio.daily_pnl > 0 ? 'price-up' : data.portfolio.daily_pnl < 0 ? 'price-down' : '');
+                            document.getElementById('totalPnl').textContent = usd(data.portfolio.total_pnl); document.getElementById('totalPnl').className = 'metric-value ' + (data.portfolio.total_pnl > 0 ? 'price-up' : data.portfolio.total_pnl < 0 ? 'price-down' : '');
                             document.getElementById('sharpeRatio').textContent = data.portfolio.sharpe_ratio.toFixed(3);
                             document.getElementById('maxDrawdown').textContent = (data.portfolio.max_drawdown * 100).toFixed(2) + '%';
                             document.getElementById('winRate').textContent = (data.portfolio.win_rate * 100).toFixed(2) + '%';
                             document.getElementById('totalTrades').textContent = data.portfolio.trades.length;
                             document.getElementById('activePositions').textContent = Object.keys(data.portfolio.positions).length;
-                            document.getElementById('cash').textContent = '$' + data.portfolio.cash.toLocaleString();
+                            document.getElementById('cash').textContent = usd(data.portfolio.cash);
                             
                             // Update asset grid
                             updateAssetGrid(data.assets);
@@ -932,12 +763,12 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                         
                         assetDiv.innerHTML = `
                             <div class="asset-symbol">${symbol}</div>
-                            <div class="asset-price ${priceClass}">$${asset.price.toFixed(2)}</div>
+                            <div class="asset-price ${priceClass}">${usd(asset.price)}</div>
                             <div class="asset-type">${asset.type}</div>
-                            <div style="font-size: 0.8em; color: #666;">
-                                VWAP: $${asset.vwap.toFixed(2)}<br>
-                                RSI: ${asset.rsi.toFixed(1)}<br>
-                                Volume: ${asset.volume.toLocaleString()}
+                            <div class="asset-meta">
+                                VWAP ${usd(asset.vwap)}<br>
+                                RSI ${asset.rsi.toFixed(1)}<br>
+                                Vol ${asset.volume.toLocaleString()}
                             </div>
                         `;
                         
@@ -964,8 +795,8 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                         const pnlClass = trade.pnl > 0 ? 'price-up' : trade.pnl < 0 ? 'price-down' : 'price-same';
                         
                         tradeDiv.innerHTML = `
-                            <strong>${trade.symbol}</strong> ${trade.side} ${trade.quantity} @ $${trade.price.toFixed(2)}<br>
-                            <small>${timestamp} | Fees: $${trade.fees.toFixed(2)} | P&L: <span class="${pnlClass}">$${trade.pnl.toFixed(2)}</span></small>
+                            <strong>${trade.symbol}</strong> ${trade.side} ${trade.quantity} @ ${usd(trade.price)}<br>
+                            <small>${timestamp} · fees ${usd(trade.fees)} · P&L <span class="${pnlClass}">${usd(trade.pnl)}</span></small>
                         `;
                         
                         tradesDiv.appendChild(tradeDiv);
@@ -988,7 +819,7 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                         const timestamp = new Date(event.timestamp).toLocaleTimeString();
                         newsDiv.innerHTML = `
                             <strong>${event.event}</strong><br>
-                            <small>${timestamp} | Impact: ${event.impact}</small>
+                            <small>${timestamp} · ${event.impact}</small>
                         `;
                         
                         document.getElementById('newsEvents').appendChild(newsDiv);
@@ -1018,8 +849,8 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
                         );
                         
                         priceChart.data.labels = labels;
-                        priceChart.data.datasets[0].data = aaplData.map(p => p.price);
-                        priceChart.data.datasets[1].data = btcData.map(p => p.price);
+                        priceChart.data.datasets[0].data = aaplData.map(p => (p.price / aaplData[0].price - 1) * 100);
+                        priceChart.data.datasets[1].data = btcData.map(p => (p.price / btcData[0].price - 1) * 100);
                         priceChart.update();
                     }
                 }
