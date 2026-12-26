@@ -20,20 +20,19 @@ if requirements_file.exists():
 setup(
     name="ai-trading-simulator",
     version="1.0.0",
-    author="Your Name",
-    author_email="your.email@example.com",
-    description="Professional-Grade Multi-Asset Trading Platform with Real-Time AI Strategies",
+    author="Krrisha Patel",
+    description="A multi-asset trading simulator with rule-based strategies and a web dashboard",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/ai-trading-simulator",
+    url="https://github.com/krrishapatel/Algorithmic-Trading-Simulator",
     project_urls={
-        "Bug Reports": "https://github.com/yourusername/ai-trading-simulator/issues",
-        "Source": "https://github.com/yourusername/ai-trading-simulator",
-        "Documentation": "https://github.com/yourusername/ai-trading-simulator#readme",
+        "Bug Reports": "https://github.com/krrishapatel/Algorithmic-Trading-Simulator/issues",
+        "Source": "https://github.com/krrishapatel/Algorithmic-Trading-Simulator",
+        "Documentation": "https://github.com/krrishapatel/Algorithmic-Trading-Simulator#readme",
     },
     packages=find_packages(),
     classifiers=[
-        "Development Status :: 5 - Production/Stable",
+        "Development Status :: 3 - Alpha",
         "Intended Audience :: Financial and Insurance Industry",
         "Intended Audience :: Education",
         "Intended Audience :: Developers",
@@ -67,7 +66,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "ai-trading-sim=simple_demo:main",
+            "ai-trading-sim=simple_demo:run_simple_demo",
             "ai-trading-dashboard=trading_dashboard:start_trading_dashboard",
         ],
     },
