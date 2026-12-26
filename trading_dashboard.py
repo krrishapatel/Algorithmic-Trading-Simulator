@@ -59,12 +59,12 @@ class TradingSimulator:
     def start(self):
         """Start the simulator."""
         self.running = True
-        print("🚀 AI Trading Simulator Started!")
+        print("AI Trading Simulator Started!")
         
     def stop(self):
         """Stop the simulator."""
         self.running = False
-        print("🛑 AI Trading Simulator Stopped")
+        print("AI Trading Simulator Stopped")
         
     def update_market_data(self):
         """Update market data with realistic movements."""
@@ -909,10 +909,10 @@ class TradingDashboardHandler(http.server.SimpleHTTPRequestHandler):
 def start_trading_dashboard(port=8001):
     """Start the trading dashboard."""
     with socketserver.TCPServer(("", port), TradingDashboardHandler) as httpd:
-        print(f"🚀 AI Trading Dashboard started at http://localhost:{port}")
-        print("📊 Multi-Asset Trading Simulator with Real-Time Data")
-        print("🎯 Features: VWAP + RSI Strategies, Risk Management, Live Charts")
-        print("⏹️  Press Ctrl+C to stop")
+        print(f"AI Trading Dashboard started at http://localhost:{port}")
+        print("Multi-Asset Trading Simulator with Real-Time Data")
+        print("Features: VWAP + RSI Strategies, Risk Management, Live Charts")
+        print("Press Ctrl+C to stop")
         
         # Start simulator update thread
         def update_simulator():
@@ -926,10 +926,10 @@ def start_trading_dashboard(port=8001):
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
-            print("\n🛑 Stopping trading dashboard...")
+            print("\nStopping trading dashboard...")
             trading_simulator.stop()
 
 
 if __name__ == "__main__":
-    print("🚀 Starting AI Trading Simulator Dashboard...")
+    print("Starting AI Trading Simulator Dashboard...")
     start_trading_dashboard()

@@ -548,14 +548,14 @@ class AdvancedTradingSimulator:
     def start(self):
         """Start the trading simulation."""
         self.running = True
-        print("🚀 Advanced Trading Simulator Started!")
-        print(f"📊 Trading {len(self.assets)} assets with advanced strategies")
-        print(f"💰 Initial Portfolio Value: ${self.portfolio.total_value:,.2f}")
+        print("Advanced Trading Simulator Started!")
+        print(f"Trading {len(self.assets)} assets with advanced strategies")
+        print(f"Initial Portfolio Value: ${self.portfolio.total_value:,.2f}")
     
     def stop(self):
         """Stop the trading simulation."""
         self.running = False
-        print("🛑 Advanced Trading Simulator Stopped")
+        print("Advanced Trading Simulator Stopped")
     
     def get_status(self) -> dict:
         """Get current simulator status."""
@@ -583,12 +583,12 @@ advanced_simulator = AdvancedTradingSimulator()
 
 def run_advanced_simulation():
     """Run the advanced simulation."""
-    print("🤖 Advanced AI Trading Simulator")
+    print("Advanced AI Trading Simulator")
     print("=" * 60)
-    print("📊 Multi-Asset Portfolio: Stocks, Crypto, Forex, Commodities")
-    print("🧠 Advanced Strategies: VWAP + Momentum, Mean Reversion")
-    print("🛡️  Risk Management: Position Limits, Correlation Checks")
-    print("📈 Real-Time Analytics: Sharpe Ratio, Drawdown, Win Rate")
+    print("Multi-Asset Portfolio: Stocks, Crypto, Forex, Commodities")
+    print("Advanced Strategies: VWAP + Momentum, Mean Reversion")
+    print("Risk Management: Position Limits, Correlation Checks")
+    print("Real-Time Analytics: Sharpe Ratio, Drawdown, Win Rate")
     print("=" * 60)
     
     # Start simulator
@@ -609,11 +609,11 @@ def run_advanced_simulation():
             time.sleep(1)
             
     except KeyboardInterrupt:
-        print("\n⏹️  Simulation interrupted by user")
+        print("\nSimulation interrupted by user")
     
     # Final results
     status = advanced_simulator.get_status()
-    print("\n📊 Final Results:")
+    print("\nFinal Results:")
     print("=" * 30)
     print(f"Final Portfolio Value: ${status['portfolio']['total_value']:,.2f}")
     print(f"Total P&L: ${status['portfolio']['total_pnl']:,.2f}")
@@ -629,8 +629,8 @@ if __name__ == "__main__":
     try:
         run_advanced_simulation()
     except KeyboardInterrupt:
-        print("\n\n⏹️  Simulation interrupted by user")
+        print("\n\nSimulation interrupted by user")
     except Exception as e:
-        print(f"\n❌ Simulation failed: {e}")
+        print(f"\nSimulation failed: {e}")
         import traceback
         traceback.print_exc()

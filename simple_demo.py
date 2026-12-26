@@ -101,7 +101,7 @@ class SimpleVWAPStrategy:
 
 def run_simple_demo():
     """Run the simple demo."""
-    print("🤖 Simple Trading Simulator Demo")
+    print("Simple Trading Simulator Demo")
     print("=" * 50)
     
     # Create strategy
@@ -110,8 +110,8 @@ def run_simple_demo():
     # Create market data
     market_data = SimpleMarketData("AAPL", initial_price=150.0)
     
-    print("📊 Starting simulation...")
-    print("📈 Real-time data will be displayed below:")
+    print("Starting simulation...")
+    print("Real-time data will be displayed below:")
     print("-" * 80)
     
     start_time = time.time()
@@ -139,16 +139,16 @@ def run_simple_demo():
                   f"P&L: ${strategy.pnl:.2f}")
             
             if trade_result:
-                print(f"   💰 {trade_result}")
+                print(f"   {trade_result}")
             
             data_points += 1
             time.sleep(1)
             
     except KeyboardInterrupt:
-        print("\n⏹️  Demo interrupted by user")
+        print("\nDemo interrupted by user")
     
     # Display final results
-    print("\n📊 Demo Results:")
+    print("\nDemo Results:")
     print("=" * 30)
     print(f"Data Points Processed: {data_points}")
     print(f"Total Trades: {strategy.trades}")
@@ -158,8 +158,8 @@ def run_simple_demo():
     if strategy.vwap_values:
         print(f"Final VWAP: ${strategy.vwap_values[-1]:.2f}")
     
-    print("\n🎉 Simple demo completed!")
-    print("\n💡 This demonstrates:")
+    print("\nSimple demo completed!")
+    print("\nThis demonstrates:")
     print("   - Real-time market data simulation")
     print("   - VWAP calculation and signal generation")
     print("   - Basic trading logic and position management")
@@ -170,8 +170,8 @@ if __name__ == "__main__":
     try:
         run_simple_demo()
     except KeyboardInterrupt:
-        print("\n\n⏹️  Demo interrupted by user")
+        print("\n\nDemo interrupted by user")
     except Exception as e:
-        print(f"\n❌ Demo failed: {e}")
+        print(f"\nDemo failed: {e}")
         import traceback
         traceback.print_exc()
