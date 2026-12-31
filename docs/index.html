@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithmic Trading Simulator</title>
+<style>
+:root { color-scheme: light dark; --page:#f9f9f9; --card:#fff; --ink:#191919; --soft:#666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --s0:#257de0; --s1:#f47230; --s2:#00b894; --s3:#f2a600; --s4:#ee7fac; }
+@media (prefers-color-scheme: dark) { :root { --page:#0b0b0b; --card:#191919; --ink:#efefef; --soft:#9c9c9c; --grid:#303030; --axis:#474747;
+  --s0:#338ced; --s1:#e76624; --s2:#00a888; --s3:#d28e05; --s4:#e24d8b; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:980px; margin:0 auto; padding:32px 16px 48px; }
+h1 { font-size:26px; margin:0 0 4px; }
+p { color:var(--soft); margin:0 0 20px; max-width:70ch; }
+.period { display:flex; gap:8px; margin-bottom:12px; }
+button { font:inherit; font-size:14px; padding:6px 14px; border:1px solid var(--axis); border-radius:8px; background:none; color:var(--ink); cursor:pointer; }
+button[aria-pressed=true] { background:var(--ink); color:var(--card); border-color:var(--ink); }
+section { background:var(--card); border:1px solid var(--grid); border-radius:12px; padding:16px; margin-bottom:16px; }
+h2 { font-size:16px; margin:0 0 8px; }
+.legend { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; color:var(--soft); }
+.key { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:6px; }
+.plot { position:relative; }
+svg { display:block; width:100%; height:auto; outline-offset:4px; }
+svg text { fill:var(--soft); font-size:12px; }
+.tip { position:absolute; top:8px; pointer-events:none; background:var(--card); border:1px solid var(--axis); border-radius:8px; padding:8px 10px; font-size:13px; white-space:nowrap; }
+.tip b { font-variant-numeric:tabular-nums; }
+.tip span { color:var(--soft); }
+.wide { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; }
+th, td { text-align:right; padding:8px 10px; border-bottom:1px solid var(--grid); white-space:nowrap; }
+th { color:var(--soft); font-weight:500; }
+th:first-child, td:first-child { text-align:left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Algorithmic Trading Simulator</h1>
+  <p>Trading rules on ten real assets, starting with $100,000. Each rule decides at the close and trades at the next open, with fees. Settings were picked on the tuning years only.</p>
+  <div class="period" role="group" aria-label="Years"></div>
+  <section>
+    <h2>Portfolio value <span style="color:var(--soft);font-weight:400">(each gridline doubles)</span></h2>
+    <div class="legend"></div>
+    <div class="plot"></div>
+  </section>
+  <section class="wide"><table></table></section>
+</main>
+<script>
+const W = 940, H = 380, L = 56, R = 12, T = 14, B = 28;
+const NS = "http://www.w3.org/2000/svg";
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, text) => {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const html = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
+const money = (v) => v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1e3)}K`;
+const percent = (v) => `${(v * 100).toFixed(1)}%`;
+
+function chart(data, period) {
+  const names = Object.keys(data.strategies);
+  const lines = names.map((n) => data.strategies[n][period].equity.map(([d, v]) => [Date.parse(d), v]));
+  const days = lines[0].map((p) => p[0]);
+  const values = lines.flat().map((p) => p[1]);
+  let low = 100000, high = 100000;
+  while (low > Math.min(...values)) low /= 2;
+  while (high < Math.max(...values)) high *= 2;
+  const x = (d) => L + (d - days[0]) / (days.at(-1) - days[0]) * (W - L - R);
+  const y = (v) => H - B - Math.log(v / low) / Math.log(high / low) * (H - T - B);
+
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: "img", "aria-label": "Portfolio value over time. The table below has the results. Use the arrow keys to read values." });
+  for (let v = low; v <= high * 1.001; v *= 2) {
+    svg.append(el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 100000 ? "var(--axis)" : "var(--grid)" }));
+    svg.append(el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, money(v)));
+  }
+  for (let year = new Date(days[0]).getUTCFullYear() + 1; Date.UTC(year, 0) < days.at(-1); year++)
+    svg.append(el("text", { x: x(Date.UTC(year, 0)), y: H - 8, "text-anchor": "middle" }, year));
+  lines.forEach((line, i) => svg.append(el("path", {
+    d: "M" + line.map(([d, v]) => `${x(d).toFixed(1)},${y(v).toFixed(1)}`).join("L"),
+    fill: "none", stroke: `var(--s${i})`, "stroke-width": 2, "stroke-linejoin": "round" })));
+
+  const cross = el("line", { y1: T, y2: H - B, stroke: "var(--axis)", visibility: "hidden" });
+  svg.append(cross);
+  const tip = html("div", "", "tip");
+  tip.hidden = true;
+  let at = days.length - 1;
+  const show = (i) => {
+    at = Math.max(0, Math.min(days.length - 1, i));
+    const px = x(days[at]);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(html("span", new Date(days[at]).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" })));
+    lines.map((line, k) => [line[at][1], k]).sort((a, b) => b[0] - a[0]).forEach(([v, k]) => {
+      const row = html("div"), key = html("i", "", "key");
+      key.style.background = `var(--s${k})`;
+      row.append(key, html("b", money(v)), " ", html("span", names[k]));
+      tip.append(row);
+    });
+    tip.hidden = false;
+    const left = px / W * svg.clientWidth;
+    tip.style.left = `${Math.max(0, left > svg.clientWidth / 2 ? left - tip.offsetWidth - 12 : left + 12)}px`;
+  };
+  const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+  svg.addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect();
+    const day = days[0] + ((e.clientX - box.left) / box.width * W - L) / (W - L - R) * (days.at(-1) - days[0]);
+    let i = days.findIndex((d) => d >= day);
+    if (i < 0) i = days.length - 1;
+    if (i > 0 && day - days[i - 1] < days[i] - day) i--;
+    show(i);
+  });
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); show(at + (e.key === "ArrowLeft" ? -1 : 1)); }
+  });
+  $(".plot").replaceChildren(svg, tip);
+}
+
+function table(data, period) {
+  const head = html("tr");
+  for (const h of ["", "Per year", "Sharpe", "Worst drop", "Money invested", "Trades", "Fees"]) {
+    const th = html("th", h); th.scope = "col"; head.append(th);
+  }
+  const rows = Object.entries(data.strategies).map(([name, entry], i) => {
+    const m = entry[period], row = html("tr"), first = html("td"), key = html("i", "", "key");
+    key.style.background = `var(--s${i})`;
+    first.append(key, name);
+    row.append(first, ...[percent(m.yearly_return), m.sharpe.toFixed(2), percent(m.max_drawdown), `${Math.round(m.invested * 100)}%`,
+      m.trades.toLocaleString("en-US"), `$${Math.round(m.fees).toLocaleString("en-US")}`].map((v) => html("td", v)));
+    return row;
+  });
+  $("table").replaceChildren(head, ...rows);
+}
+
+fetch("results.json").then((r) => r.json()).then((data) => {
+  const years = (p) => `${data[p][0].slice(0, 4)}–${data[p][1].slice(0, 4)}`;
+  $(".legend").replaceChildren(...Object.keys(data.strategies).map((name, i) => {
+    const item = html("span"), key = html("i", "", "key");
+    key.style.background = `var(--s${i})`;
+    item.append(key, name);
+    return item;
+  }));
+  const buttons = [["test", "Test years"], ["tune", "Tuning years"]].map(([p, label]) => {
+    const button = html("button", `${label}, ${years(p)}`);
+    button.onclick = () => {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", b === button));
+      chart(data, p); table(data, p);
+    };
+    return button;
+  });
+  $(".period").append(...buttons);
+  buttons[0].click();
+}).catch(() => { $(".plot").textContent = "Couldn't load results.json. Start the page with: python3 -m http.server 8001 --directory docs"; });
+</script>
+</body>
+</html>
